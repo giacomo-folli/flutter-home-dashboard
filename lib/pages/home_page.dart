@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:inspo/util/smart_device_box.dart';
@@ -17,6 +15,9 @@ class _HomePageState extends State<HomePage> {
   final double horizontalPadding = 20;
   final double verticalPadding = 20;
 
+  int onlineDevNum = 0;
+  bool showWelcomeView = true;
+
   String avatarUrl =
       "https://images.unsplash.com/photo-1705069692809-43683f6e4baa?q=80&w=100&h=100&auto=format&fit=crop";
 
@@ -29,8 +30,6 @@ class _HomePageState extends State<HomePage> {
     ["Fan", "lib/icons/fan.png", false],
     ["Light 1", "lib/icons/light-bulb.png", false],
   ];
-
-  int onlineDevNum = 0;
 
   void countOnlineDevices() {
     onlineDevNum = 0;
@@ -78,16 +77,44 @@ class _HomePageState extends State<HomePage> {
               ),
 
               // welcome home
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Welcome Home",
-                    style: TextStyle(fontSize: 20, color: Colors.grey[700]),
-                  ),
-                  Text("Giacomo", style: GoogleFonts.bebasNeue(fontSize: 72)),
-                ],
-              ),
+              showWelcomeView
+                  ? Card(
+                    color: Colors.blue[200],
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8, left: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Welcome Home",
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  color: Colors.grey[700],
+                                ),
+                              ),
+                              Text(
+                                "Giacomo",
+                                style: GoogleFonts.bebasNeue(fontSize: 72),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.close, size: 20),
+                            onPressed: () {
+                              setState(() {
+                                showWelcomeView = false;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  : SizedBox(height: 0),
 
               // const SizedBox(height: 25),
               Divider(color: Colors.grey[400], thickness: 1),
@@ -100,8 +127,6 @@ class _HomePageState extends State<HomePage> {
                   vertical: 10,
                   horizontal: horizontalPadding,
                 ),
-                // color: Colors.grey[300]!.withValues(alpha: 0.5),
-                color: Colors.transparent,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -128,8 +153,6 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-
-              const SizedBox(height: 12),
 
               Expanded(
                 child: GridView.builder(

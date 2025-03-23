@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:inspo/util/smart_device_box.dart';
-// import 'package:getwidget/getwidget.dart';
+import 'package:flutter_notie/flutter_notie.dart';
+import 'package:inspo/components/menu_drawer.dart';
+import 'package:inspo/components/smart_device_box.dart';
+import 'package:inspo/components/welcome_card.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,17 +12,10 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // padding consts
-  final double horizontalPadding = 20;
-  final double verticalPadding = 20;
-
-  int onlineDevNum = 0;
   bool showWelcomeView = true;
 
-  String avatarUrl =
-      "https://images.unsplash.com/photo-1705069692809-43683f6e4baa?q=80&w=100&h=100&auto=format&fit=crop";
-
-  // devices
+  // account
+  int onlineDevNum = 0;
   List mySmartDevices = [
     // [devName, iconPath, status]
     ["Light", "lib/icons/light-bulb.png", false],
@@ -30,7 +24,6 @@ class _HomePageState extends State<HomePage> {
     ["Fan", "lib/icons/fan.png", false],
     ["Light 1", "lib/icons/light-bulb.png", false],
   ];
-
   void countOnlineDevices() {
     onlineDevNum = 0;
     for (var device in mySmartDevices) {
@@ -43,6 +36,12 @@ class _HomePageState extends State<HomePage> {
   void powerSwitchChanged(bool value, int idx) {
     setState(() {
       mySmartDevices[idx][2] = value;
+      FlutterNotie.success(
+        context,
+        message:
+            '${mySmartDevices[idx][0]} ${mySmartDevices[idx][2] ? "enabled" : "disabled"}!',
+        duration: const Duration(milliseconds: 500),
+      );
       countOnlineDevices();
     });
   }
@@ -51,82 +50,51 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[300],
+      appBar: AppBar(
+        title: const Text('AppBar'),
+        // leading: Builder(
+        //   builder: (context) {
+        //     return IconButton(
+        //       icon: const Icon(Icons.menu),
+        //       onPressed: () {
+        //         Scaffold.of(context).openDrawer();
+        //       },
+        //     );
+        //   },
+        // ),
+      ),
+      drawer: MenuDrawer(),
+      drawerEnableOpenDragGesture: true,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(horizontalPadding),
+          padding: EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // custom app bar
-              Padding(
-                padding: EdgeInsets.only(bottom: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //menu icon
-                  children: [
-                    Image.asset(
-                      "lib/icons/menu.png",
-                      height: 25,
-                      color: Colors.grey[800],
-                    ),
-
-                    // account
-                    ClipOval(child: Image.network(avatarUrl, scale: 3)),
-                  ],
-                ),
-              ),
-
               // welcome home
-              showWelcomeView
-                  ? Card(
-                    color: Colors.blue[200],
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8, left: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Welcome Home",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  color: Colors.grey[700],
-                                ),
-                              ),
-                              Text(
-                                "Giacomo",
-                                style: GoogleFonts.bebasNeue(fontSize: 72),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.close, size: 20),
-                            onPressed: () {
-                              setState(() {
-                                showWelcomeView = false;
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                  : SizedBox(height: 0),
+              WelcomeCard(showCard: showWelcomeView),
+
+              FilledButton(
+                style: ButtonStyle(),
+                onPressed: () {
+                  showModalBottomSheet<void>(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return MenuDrawer();
+                    },
+                  );
+                },
+                child: Text("Menu"),
+              ),
 
               // const SizedBox(height: 25),
               Divider(color: Colors.grey[400], thickness: 1),
 
+              // spacer
               const SizedBox(height: 15),
 
-              // devices grid
               Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: horizontalPadding,
-                ),
+                padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.baseline,

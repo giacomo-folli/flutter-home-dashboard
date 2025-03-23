@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -19,45 +17,52 @@ class SmartDeviceBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(15.0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: status ? Colors.grey[800] : Colors.grey[200],
-          borderRadius: BorderRadius.circular(24),
-        ),
-        padding: EdgeInsets.symmetric(vertical: 25),
+    return Card(
+      color: status ? Colors.grey[200] : Colors.grey[600],
+      elevation: 3,
+      shadowColor: Colors.grey[100],
+      child: Padding(
+        padding: const EdgeInsets.only(top: 16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // icon
-            Image.asset(
-              iconPath,
-              height: 65,
-              color: status ? Colors.white : Colors.black,
-            ),
-
-            //name + switch
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 25.0),
-                    child: Text(
-                      name,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: status ? Colors.white : Colors.black,
-                      ),
+            //name + icon
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 15),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // icon
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: status ? Colors.black : Colors.white,
                     ),
                   ),
-                ),
-                Transform.rotate(
-                  angle: pi / 2,
-                  child: CupertinoSwitch(value: status, onChanged: onChanged),
-                ),
-              ],
+
+                  Image.asset(
+                    iconPath,
+                    height: 22,
+                    color: status ? Colors.black : Colors.white,
+                  ),
+                ],
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.only(right: 8, bottom: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  CupertinoSwitch(
+                    value: status,
+                    onChanged: onChanged,
+                    inactiveTrackColor: Colors.grey.shade700,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -65,11 +70,3 @@ class SmartDeviceBox extends StatelessWidget {
     );
   }
 }
-
-
-// Padding(
-//                     padding: const EdgeInsets.all(8.0),
-//                     child: Container(
-//                       color: Colors.,
-//                     ),
-//                   );

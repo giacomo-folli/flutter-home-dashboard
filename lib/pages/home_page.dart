@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:inspo/util/smart_device_box.dart';
+// import 'package:getwidget/getwidget.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,21 +14,37 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   // padding consts
-  final double horizontalPadding = 40;
-  final double verticalPadding = 25;
+  final double horizontalPadding = 20;
+  final double verticalPadding = 20;
+
+  String avatarUrl =
+      "https://images.unsplash.com/photo-1705069692809-43683f6e4baa?q=80&w=100&h=100&auto=format&fit=crop";
 
   // devices
   List mySmartDevices = [
     // [devName, iconPath, status]
-    ["Smart Light", "lib/icons/light-bulb.png", true],
-    ["Smart AC", "lib/icons/ac-conditioner.png", true],
-    ["Smart TV", "lib/icons/smart-tv.png", true],
-    ["Smart Fan", "lib/icons/fan.png", true],
+    ["Light", "lib/icons/light-bulb.png", false],
+    ["AC", "lib/icons/air-conditioner.png", false],
+    ["TV", "lib/icons/smart-tv.png", false],
+    ["Fan", "lib/icons/fan.png", false],
+    ["Light 1", "lib/icons/light-bulb.png", false],
   ];
+
+  int onlineDevNum = 0;
+
+  void countOnlineDevices() {
+    onlineDevNum = 0;
+    for (var device in mySmartDevices) {
+      if (device[2]) {
+        onlineDevNum++;
+      }
+    }
+  }
 
   void powerSwitchChanged(bool value, int idx) {
     setState(() {
       mySmartDevices[idx][2] = value;
+      countOnlineDevices();
     });
   }
 
@@ -34,92 +53,108 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: Colors.grey[300],
       body: SafeArea(
-        child: Column(
-          children: [
-            // custom app bar
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //menu icon
-                children: [
-                  Image.asset(
-                    "lib/assets/menu.png",
-                    height: 45,
-                    color: Colors.grey[300],
-                  ),
+        child: Padding(
+          padding: EdgeInsets.all(horizontalPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // custom app bar
+              Padding(
+                padding: EdgeInsets.only(bottom: 15),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //menu icon
+                  children: [
+                    Image.asset(
+                      "lib/icons/menu.png",
+                      height: 25,
+                      color: Colors.grey[800],
+                    ),
 
-                  // account icon
-                  Icon(Icons.person, size: 45, color: Colors.grey[300]),
-                ],
+                    // account
+                    ClipOval(child: Image.network(avatarUrl, scale: 3)),
+                  ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 20),
-
-            // welcome home
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
-              ),
-              child: Column(
+              // welcome home
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Welcom Home",
+                    "Welcome Home",
                     style: TextStyle(fontSize: 20, color: Colors.grey[700]),
                   ),
-                  Text("User", style: GoogleFonts.bebasNeue(fontSize: 72)),
+                  Text("Giacomo", style: GoogleFonts.bebasNeue(fontSize: 72)),
                 ],
               ),
-            ),
 
-            const SizedBox(height: 25),
+              // const SizedBox(height: 25),
+              Divider(color: Colors.grey[400], thickness: 1),
 
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Divider(color: Colors.grey[400], thickness: 1),
-            ),
+              const SizedBox(height: 15),
 
-            const SizedBox(height: 25),
-
-            // devices grid
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Text(
-                "Smart Devices",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
-                  color: Colors.grey[800],
+              // devices grid
+              Container(
+                padding: EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: horizontalPadding,
+                ),
+                // color: Colors.grey[300]!.withValues(alpha: 0.5),
+                color: Colors.transparent,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      "Devices",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        backgroundColor: Colors.transparent,
+                        fontSize: 22,
+                        color: Colors.grey[800],
+                      ),
+                    ),
+                    Text(
+                      "$onlineDevNum online",
+                      style: TextStyle(
+                        fontWeight: FontWeight.normal,
+                        fontSize: 15,
+                        backgroundColor: Colors.transparent,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
 
-            Expanded(
-              child: GridView.builder(
-                itemCount: mySmartDevices.length,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(25),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 1 / 1.3,
+              const SizedBox(height: 12),
+
+              Expanded(
+                child: GridView.builder(
+                  itemCount: mySmartDevices.length,
+                  physics: ClampingScrollPhysics(),
+                  // physics: const NeverScrollableScrollPhysics(),
+                  // padding: const EdgeInsets.all(12.0),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+
+                  itemBuilder: (context, index) {
+                    return SmartDeviceBox(
+                      name: mySmartDevices[index][0],
+                      iconPath: mySmartDevices[index][1],
+                      status: mySmartDevices[index][2],
+                      onChanged: (value) => powerSwitchChanged(value, index),
+                    );
+                  },
                 ),
-                itemBuilder: (context, index) {
-                  return SmartDeviceBox(
-                    name: mySmartDevices[index][0],
-                    iconPath: mySmartDevices[index][1],
-                    status: mySmartDevices[index][2],
-                    onChanged: (value) => powerSwitchChanged(value, index),
-                  );
-                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

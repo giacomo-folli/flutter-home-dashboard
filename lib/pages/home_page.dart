@@ -51,20 +51,17 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: Colors.grey[300],
       appBar: AppBar(
-        title: const Text('AppBar'),
-        // leading: Builder(
-        //   builder: (context) {
-        //     return IconButton(
-        //       icon: const Icon(Icons.menu),
-        //       onPressed: () {
-        //         Scaffold.of(context).openDrawer();
-        //       },
-        //     );
-        //   },
-        // ),
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              icon: const Icon(Icons.menu),
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+            );
+          },
+        ),
       ),
-      drawer: MenuDrawer(),
-      drawerEnableOpenDragGesture: true,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(20),
@@ -74,17 +71,49 @@ class _HomePageState extends State<HomePage> {
               // welcome home
               WelcomeCard(showCard: showWelcomeView),
 
-              FilledButton(
-                style: ButtonStyle(),
-                onPressed: () {
-                  showModalBottomSheet<void>(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return MenuDrawer();
+              const SizedBox(height: 5),
+
+              Row(
+                spacing: 5.0,
+                children: [
+                  FilledButton(
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(
+                        Colors.blue.shade900,
+                      ),
+                      shadowColor: WidgetStateProperty.all(Colors.black),
+                      elevation: WidgetStateProperty.all(2.0),
+                    ),
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return MenuDrawer();
+                        },
+                      );
                     },
-                  );
-                },
-                child: Text("Menu"),
+                    child: Text("Menu"),
+                  ),
+
+                  FilledButton(
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(
+                        Colors.blue.shade900,
+                      ),
+                      shadowColor: WidgetStateProperty.all(Colors.black),
+                      elevation: WidgetStateProperty.all(2.0),
+                    ),
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return MenuDrawer();
+                        },
+                      );
+                    },
+                    child: Icon(Icons.info_outline),
+                  ),
+                ],
               ),
 
               // const SizedBox(height: 25),

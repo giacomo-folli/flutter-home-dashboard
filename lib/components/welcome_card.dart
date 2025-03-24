@@ -13,7 +13,7 @@ class WelcomeCard extends StatefulWidget {
 class _WelcomeCardState extends State<WelcomeCard> {
   @override
   Widget build(BuildContext context) {
-    if (widget.showCard) {
+    if (!widget.showCard) {
       return SizedBox(height: 0);
     }
 

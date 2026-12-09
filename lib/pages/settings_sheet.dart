@@ -14,8 +14,7 @@ Future<List<SmartDevice>?> showSettingsSheet(
       var draft = List.of(devices);
       final options = [...defaultDevices, ...devices].fold<List<SmartDevice>>(
         [],
-        (acc, d) =>
-            acc.any((a) => a.name == d.name) ? acc : [...acc, d],
+        (acc, d) => acc.any((a) => a.name == d.name) ? acc : [...acc, d],
       );
 
       return StatefulBuilder(
@@ -53,16 +52,18 @@ Future<List<SmartDevice>?> showSettingsSheet(
                 const SizedBox(height: 20),
                 Text(
                   'Home settings',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Choose which devices appear on your dashboard.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: kMutedInk,
-                  ),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: kMutedInk),
                 ),
                 const SizedBox(height: 16),
                 ...options.map(

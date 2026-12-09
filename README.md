@@ -38,6 +38,15 @@ test/
 
 ### Run locally
 
+Create a local `.env` from the template and replace its placeholder values with
+your Supabase project URL and anon key:
+
+```bash
+cp .env.example .env
+```
+
+`.env` is ignored by git and should not be committed.
+
 ```bash
 flutter pub get
 flutter run

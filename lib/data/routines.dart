@@ -1,4 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Routine {
   final String id;
@@ -17,20 +19,30 @@ class Routine {
     required this.enabled,
   });
 
-  factory Routine.fromRow(Map<String, dynamic> row) => Routine(
-    id: row['id'] as String,
-    name: row['name'] as String,
-    timeOfDay: row['time_of_day'] as String,
-    turnOn: row['action'] == 'turn_on',
-    lightsOnly: row['target'] == 'lights',
-    enabled: row['enabled'] as bool,
+  Routine copyWith({bool? enabled}) => Routine(
+    id: id,
+    name: name,
+    timeOfDay: timeOfDay,
+    turnOn: turnOn,
+    lightsOnly: lightsOnly,
+    enabled: enabled ?? this.enabled,
   );
 
-  Map<String, dynamic> toRow() => {
+  factory Routine.fromJson(Map<String, dynamic> json) => Routine(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    timeOfDay: json['timeOfDay'] as String,
+    turnOn: json['turnOn'] as bool,
+    lightsOnly: json['lightsOnly'] as bool,
+    enabled: json['enabled'] as bool,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
     'name': name,
-    'time_of_day': timeOfDay,
-    'action': turnOn ? 'turn_on' : 'turn_off',
-    'target': lightsOnly ? 'lights' : 'everything',
+    'timeOfDay': timeOfDay,
+    'turnOn': turnOn,
+    'lightsOnly': lightsOnly,
     'enabled': enabled,
   };
 
@@ -38,25 +50,54 @@ class Routine {
       '${turnOn ? 'Turns on' : 'Turns off'} ${lightsOnly ? 'lights' : 'everything'}';
 }
 
-SupabaseClient get _db => Supabase.instance.client;
+const _storageKey = 'routines';
 
 Future<List<Routine>> fetchRoutines() async {
-  final rows = await _db
-      .from('routines')
-      .select()
-      .order('time_of_day', ascending: true);
+  final prefs = await SharedPreferences.getInstance();
+  final raw = prefs.getString(_storageKey);
+  if (raw == null || raw.isEmpty) return [];
+  final decoded = jsonDecode(raw) as List<dynamic>;
   return [
-    for (final row in rows) Routine.fromRow(row),
-  ];
+    for (final item in decoded) Routine.fromJson(item as Map<String, dynamic>),
+  ]..sort((a, b) => a.timeOfDay.compareTo(b.timeOfDay));
+}
+
+Future<void> _saveAll(List<Routine> routines) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(
+    _storageKey,
+    jsonEncode([for (final r in routines) r.toJson()]),
+  );
 }
 
 Future<Routine> insertRoutine(Routine routine) async {
-  final row = await _db.from('routines').insert(routine.toRow()).select().single();
-  return Routine.fromRow(row);
+  final routines = await fetchRoutines();
+  final withId = routine.copyWithId(
+    routine.id.isEmpty ? DateTime.now().microsecondsSinceEpoch.toString() : routine.id,
+  );
+  await _saveAll([...routines, withId]);
+  return withId;
 }
 
-Future<void> updateEnabled(String id, bool enabled) =>
-    _db.from('routines').update({'enabled': enabled}).eq('id', id);
+Future<void> updateEnabled(String id, bool enabled) async {
+  final routines = await fetchRoutines();
+  await _saveAll([
+    for (final r in routines) if (r.id == id) r.copyWith(enabled: enabled) else r,
+  ]);
+}
 
-Future<void> deleteRoutine(String id) =>
-    _db.from('routines').delete().eq('id', id);
+Future<void> deleteRoutine(String id) async {
+  final routines = await fetchRoutines();
+  await _saveAll([for (final r in routines) if (r.id != id) r]);
+}
+
+extension on Routine {
+  Routine copyWithId(String id) => Routine(
+    id: id,
+    name: name,
+    timeOfDay: timeOfDay,
+    turnOn: turnOn,
+    lightsOnly: lightsOnly,
+    enabled: enabled,
+  );
+}

@@ -1,10 +1,10 @@
-# inspo-flutter
+# Flutter Home Dashboard
 
 A small Flutter project for exploring basic app UI and state management.
 
 ## What it is
 
-`inspo` is a simple smart-home dashboard prototype. It focuses on composing a single screen with reusable widgets, local UI state, and a few common Flutter packages.
+This is a simple smart-home dashboard prototype. It focuses on composing a single screen with reusable widgets, local UI state, and a few common Flutter packages.
 
 ## Features
 
